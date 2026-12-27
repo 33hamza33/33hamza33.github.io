@@ -7,24 +7,38 @@
 <meta name="claude:search" content="A browser training game about working a night shift in a security operations center. Players read alerts, filter and count logs like in a SIEM, answer questions with evidence, make the call and get a debrief, with explanations in English or Arabic. The lighthouse, named after the Pharos of Alexandria, turns from night to sunrise as cases are solved. It has ranks, badges, a timed triage mode and a live ransomware boss case.">
 <meta name="description" content="Work your first SOC shift before your first SOC job. Free practice cases for future security analysts.">
 <link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<meta name="theme-color" content="#0a0908">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pharos Watch: work your first SOC shift tonight">
+<meta property="og:description" content="Free SOC practice in your browser. Search the logs, make the call, and write the rule that catches it next time. No account. Explanations in Arabic too.">
+<meta property="og:url" content="https://33hamza33.github.io/pharos-watch/">
+<meta property="og:image" content="https://33hamza33.github.io/pharos-watch/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div id="home">
   <section id="hero"><canvas id="sky" aria-hidden="true"></canvas>
-    <header><b class="logo">Pharos Watch</b><nav><a class="x" href="#cases">Cases</a><a class="x" href="#triage">Rapid triage</a><span id="me"></span></nav></header>
+    <header><b class="logo">Pharos Watch</b><nav><a class="x" href="#cases">Cases</a><a class="x" href="#daily">Today’s case</a><a class="x" href="#triage">Rapid triage</a><a class="x" href="#handbook">Handbook</a><span id="me"></span></nav></header>
     <div class="pitch"><h1>Work your first SOC shift tonight.</h1><p>Alerts come in. You search the logs, find the evidence and make the call. Solve the shift before sunrise.</p>
     <div class="row"><button class="btn red" id="start" type="button">Start the shift</button><button class="btn" id="reset" type="button" hidden>Start over</button></div></div>
   </section>
   <section id="cases" aria-label="Cases"></section>
   <section id="about"><div class="wrap">
     <h2>For people who want to become analysts</h2>
-    <div class="cols"><div><h3>You do the real work</h3><p>Filter, count and compare events the way analysts do in a SIEM. You find each answer in the logs yourself.</p></div><div><h3>Not every alert is an attack</h3><p>Some nights the right answer is “this is fine, and here is why”. You learn to prove both.</p></div><div><h3>Stuck? Read it in Arabic</h3><p>Every hint and explanation has an Arabic version. Switch at any time. The logs stay in English, like at work.</p></div></div>
+    <div class="cols"><div><h3>You do the real work</h3><p>Filter, count and compare events, look up addresses and call colleagues. Every search is also shown in Splunk, KQL and ES|QL.</p></div><div><h3>Not every alert is an attack</h3><p>Some nights the right answer is “this is fine, and here is why”. You learn to prove both.</p></div><div><h3>You write the rule</h3><p>After a case, build the detection that would have caught it, and test it on the logs for false alarms.</p></div><div><h3>Stuck? Read it in Arabic</h3><p>Hints and explanations have an Arabic version. Switch at any time. The logs stay in English, like at work.</p></div></div>
+    <p class="row links"><a class="btn" href="#handbook">Open the handbook</a><a class="btn" href="#locker">Your badges and rank</a><a class="btn" href="#record">Your practice record</a></p>
     <p class="fine">Named after the Pharos, the ancient lighthouse of Alexandria. Made by <a href="https://33hamza33.github.io">Hamza Ahmed Tawfik</a>, a cybersecurity student in Egypt. The company, people and logs are made up. Your progress is saved only in this browser.</p>
   </div></section>
 </div>
 <div id="desk" hidden></div>
 <div id="triage" hidden></div>
 <div id="locker" hidden></div>
+<div id="handbook" hidden></div>
+<div id="record" hidden></div>
+<div id="versus" hidden></div>
 <div id="end" hidden></div>
 <div id="pop" role="menu" hidden></div>
 <div id="wipe" aria-hidden="true"></div>
@@ -38,10 +52,20 @@
 <script src="cases/06-push.js"></script>
 <script src="cases/07-names.js"></script>
 <script src="cases/08-lock.js"></script>
+<script src="cases/09-shell.js"></script>
+<script src="cases/10-boxes.js"></script>
+<script src="cases/11-key.js"></script>
+<script src="cases/12-update.js"></script>
+<script src="cases/extras.js"></script>
 <script src="cases/triage.js"></script>
 <script src="js/game.js"></script>
+<script src="js/gen.js"></script>
+<script src="js/play.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/triage.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/handbook.js"></script>
 <script src="js/app.js"></script>
+<script>if(location.hostname.endsWith("github.io")&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </body>
 </html>
