@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamza Tawfik, Blue Team</title>
+<meta name="claude:search" content="Animated portfolio of a cybersecurity student who works on the blue team side. Visitors catch an attack in a moving wall of log lines, follow one log line through a detection and response pipeline, compare web scanners and look behind a forged email sender. Black and red with green for safe results, and a WebGL name made of log text.">
+<meta name="description" content="Hamza Ahmed Tawfik, cybersecurity student at E-JUST. SOC, detection pipelines, containment and digital forensics.">
+<style>
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Mono;src:url(../fonts/mono.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:dark;--blue:#080808;--deep:#4d0606;--ink:#f5f2f0;--white:#141414;--mist:#333;--hot:#d4080c;--ok:#22b573;--g:clamp(18px,4.5vw,64px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--blue);color:var(--ink);font:400 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(34px,5.6vw,76px);line-height:1;font-weight:800;font-stretch:118%;letter-spacing:-.025em;text-wrap:balance;max-width:15ch}
+h3{font-size:21px;line-height:1.25;font-weight:700}
+p{max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+button{font:600 16px/1.2 Archivo,sans-serif;color:inherit;cursor:pointer}
+.btn{min-height:46px;padding:11px 20px;border:2px solid currentColor;background:none;border-radius:3px}
+.btn.fill{background:var(--ink);border-color:var(--ink);color:#080808}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+section{position:relative;padding:clamp(72px,11vw,150px) var(--g)}
+.in{max-width:1240px;margin:0 auto}
+.mono{font-family:Mono,ui-monospace,monospace;font-weight:500}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:fixed;z-index:20;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px var(--g);background:var(--blue);color:#fff}
+#top a{text-decoration:none;font-weight:600;padding:11px 0}
+#top nav{display:flex;gap:clamp(14px,2.4vw,30px);align-items:center;font-size:16px}
+#top a:hover{text-decoration:underline}
+#mot{border:0;background:none;padding:12px 0;text-decoration:underline;text-underline-offset:.2em}
+#home{padding:64px 0 0;height:100svh;min-height:560px;display:flex;flex-direction:column;background:var(--blue);color:#fff}
+#wall{flex:1;min-height:0;position:relative;cursor:crosshair;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#home h1{position:absolute;inset:0;display:grid;place-items:center;font-size:23vw;font-weight:900;font-stretch:125%;line-height:1;letter-spacing:-.04em}
+.gl #home h1{opacity:0;pointer-events:none}
+.say{background:var(--white);color:var(--ink);padding:22px var(--g) 26px}
+.say .in{display:flex;justify-content:space-between;align-items:end;gap:18px 48px;flex-wrap:wrap}
+.say p{font-size:clamp(20px,2.3vw,31px);line-height:1.22;font-weight:600;max-width:31ch}
+.say small{display:block;font-size:16px;margin-top:8px;line-height:1.45}
+.say .btn{background:var(--hot);border-color:var(--hot)}
+@media(max-width:640px){#top nav a.x{display:none}}
+</style>
+<header id="top"><a href="#home">Hamza Tawfik</a><nav><a href="../" style="white-space:nowrap">Short version</a><a class="x" href="#triad">TRIAD</a><a class="x" href="#bastion">Bastion</a><a class="x" href="#jean">Forensics</a><a class="x" href="#projects">Projects</a><a class="x" href="#training">Training</a><a class="x" href="#contact">Contact</a><button id="mot" type="button">Pause motion</button></nav></header>
+<main>
+<section id="home">
+  <div id="wall"><h1>HAMZA</h1><canvas id="gl" aria-hidden="true"></canvas></div>
+  <div class="say"><div class="in"><div><p>I look for the one log line that matters.</p><small>Hamza Ahmed Tawfik, cybersecurity student at E&#8209;JUST, Egypt. SOC and blue team.</small></div><a class="btn" style="text-decoration:none;font-weight:600" href="#hunt">Try to catch an attack</a></div></div>
+</section>
+
+<style>
+#hunt{background:var(--white);overflow:hidden;padding-top:clamp(64px,8vw,104px)}
+#flood{position:absolute;inset:0;background:var(--hot);clip-path:circle(0 at 50% 50%);transition:clip-path 1.1s cubic-bezier(.6,0,.2,1)}
+#hunt .in{position:relative}
+.lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 56px;align-items:end;margin-bottom:34px}
+#feed{height:440px;overflow:hidden;position:relative;border-block:2px solid var(--ink)}
+#feed button{position:absolute;left:0;right:0;height:40px;border:0;background:none;text-align:start;padding:0 10px;font:500 clamp(12.5px,1.35vw,16px)/40px Mono,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top .45s cubic-bezier(.3,0,.1,1),opacity .4s,background .15s}
+#feed button:hover{background:#2b2b2b}
+#feed button.no{background:var(--mist);color:var(--ink)}
+.under{display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;min-height:52px}
+#say2{font-weight:600}
+#story{display:none}
+.won #story{display:block}.won #feed,.won .under,.won .lead{display:none}
+#story ol{list-style:none;margin:44px 0 30px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#story li{border-top:5px solid var(--ink);padding:16px 22px 0 0;position:relative;animation:grow .7s both}
+#story li:nth-child(2){animation-delay:.35s}#story li:nth-child(3){animation-delay:.7s}#story li:nth-child(4){animation-delay:1.05s}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#story b{display:block;font-size:clamp(34px,4.4vw,60px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.03em;margin-bottom:10px}
+@media(max-width:800px){.lead,#story ol{grid-template-columns:minmax(0,1fr)}#story ol{gap:26px}}
+</style>
+<section id="hunt"><div id="flood"></div><div class="in">
+  <div class="lead"><h2>One of these lines is an attack.</h2><p>Pick the line you would escalate. These are sample lines in the format my lab collects, and the attack is one we ran for real.</p></div>
+  <div id="feed" role="group" aria-label="Moving log lines"></div>
+  <div class="under"><p id="say2" role="status">Hover to hold the feed still.</p><button class="btn" id="tell" type="button">Show me the attack</button></div>
+  <div id="story" tabindex="-1">
+    <h2 id="won">That is Kerberoasting.</h2>
+    <p style="margin-top:20px;font-size:19px">A normal user asked for a service ticket with old RC4 encryption (0x17), so the service password could be cracked offline. This is what happened when my team ran it in our isolated lab on 25 December 2026.</p>
+    <ol>
+      <li><b>0 s</b>The attack starts: password spraying, then a ticket request for svc_sql.</li>
+      <li><b>12.7 s</b>First alert. Two more follow and link the steps into one chain.</li>
+      <li><b>On hold</b>Disabling an account is never automatic, so the system waits for a person.</li>
+      <li><b>5.6 s</b>From a person’s approval to the account verified as disabled on the domain controller.</li>
+    </ol>
+    <p>The numbers come from run EXR-20261225-AD04.</p>
+    <div class="under"><a class="btn fill" style="text-decoration:none;font-weight:600" href="#triad">See how the line got there</a><button class="btn" id="again" type="button">Play again</button></div>
+  </div>
+</div></section>
+
+<style>
+#triad{background:var(--blue);color:#fff;padding-block:0}
+#triad .track{height:560vh;position:relative}
+#pin{position:sticky;top:0;height:100svh;min-height:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,5vw,80px);align-items:center;padding-top:64px}
+#copy{display:grid}
+#copy>div{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .35s}
+#copy>div.on{opacity:1;visibility:visible}
+#copy h2{font-size:clamp(30px,4.4vw,60px);margin-bottom:18px}
+#copy em{font-style:normal;display:inline-block;margin-top:16px;background:var(--ok);color:#04150c;padding:4px 10px;font-weight:600;font-size:15px}
+#copy em.t{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#stage{display:grid;align-items:center}
+#stage>div{grid-area:1/1;visibility:hidden}
+#stage>div.on{visibility:visible}
+#stage i{font-style:normal;display:inline-block;background:var(--hot);color:var(--ink);padding:0 .35em;border-radius:2px;will-change:transform}
+.raw{font:500 clamp(14px,1.75vw,23px)/1.85 Mono,monospace;overflow-wrap:anywhere;color:#9d9896}
+.rows{display:grid;background:#1b1b1b;color:var(--ink);font:500 clamp(13.5px,1.35vw,17px)/1.4 Mono,monospace}
+.rows>div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:12px;padding:11px 18px;border-bottom:1px solid #353535}
+.rows .new{background:var(--mist)}
+.alert{background:var(--hot);color:var(--ink);padding:clamp(20px,3vw,40px)}
+.alert strong{display:block;font-size:clamp(28px,3.9vw,54px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;margin:0 0 18px}
+#stage .alert i{background:#080808;color:#fff}
+.alert p+p{margin-top:10px}
+.gate{background:#1b1b1b;color:var(--ink);padding:clamp(20px,3vw,40px)}
+.gate h3{font-size:clamp(23px,2.5vw,34px);margin-bottom:18px}
+.gate .bar{display:flex;gap:12px;flex-wrap:wrap}
+#clock{font-size:clamp(54px,8vw,112px);line-height:1;font-weight:800;font-stretch:115%;letter-spacing:-.04em;margin:24px 0 8px;font-variant-numeric:tabular-nums}
+#clock.v{color:var(--ok)}#clock.x{color:#ff5a55}#gmsg{min-height:4.7em}
+#prog{position:absolute;bottom:26px;left:0;right:0;height:4px;background:#333}
+#prog b{display:block;height:100%;background:var(--hot);transform-origin:0 0;transform:scaleX(0)}
+.facts{background:var(--deep);color:#fff;padding-block:56px}
+.facts .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+.facts b{display:block;font-size:clamp(30px,3.7vw,50px);line-height:1.05;font-weight:800;font-stretch:112%;letter-spacing:-.02em;margin-bottom:8px}
+@media(max-width:860px){#pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}#copy h2{margin-bottom:10px}#copy p{font-size:16px;line-height:1.45}.facts .in{grid-template-columns:repeat(2,minmax(0,1fr))}.rows>div{padding:7px 12px;grid-template-columns:minmax(0,8.5em) minmax(0,1fr)}#clock{margin:12px 0 4px}}
+</style>
+<section id="triad"><div class="track in" id="track"><div id="pin">
+  <div id="copy">
+    <div><h2>Follow one line through TRIAD.</h2><p>TRIAD is our five-person capstone: an AI attacker, a blue team pipeline and a risk platform in one lab. I built the path this log line takes, from the device to the response. <a href="https://github.com/Yassinbassam11/TRIAD">View code</a></p><em>Built by me: log collection</em></div>
+    <div><h2>Every device speaks one language.</h2><p>Firewalls, Windows, Linux and a web proxy all write logs differently. My normalizer turns each line into the same fields. A line it can’t read is kept aside with the reason, never guessed.</p><em>Built by me: normalizer</em></div>
+    <div><h2>Now we know what is at stake.</h2><p>Each event is matched to the asset register, so an analyst sees at once that this is the domain controller, the most critical tier.</p><em>Built by me: asset enrichment</em></div>
+    <div><h2>The line becomes an alert.</h2><p>Detection rules read the clean fields. The alert always carries the evidence that triggered it.</p><em class="t">Built by a teammate: detection rules</em></div>
+    <div><h2>You are the analyst. Decide.</h2><p>My response service disables, blocks or isolates, checks that the device really changed, and can undo it. Some targets are always refused.</p><em>Built by me: containment and rollback</em></div>
+  </div>
+  <div id="stage">
+    <div class="raw">{"Channel":"Security", "EventID":<i data-k="code">4769</i>, "Computer":"<i data-k="host">dc01</i>.horusmart.lab", "TargetUserName":"<i data-k="user">helpdesk01</i>", "ServiceName":"svc_sql", "TicketEncryptionType":"<i data-k="enc">0x17</i>", "IpAddress":"::ffff:<i data-k="ip">10.10.30.50</i>"}</div>
+    <div><div class="rows"><div><span>source</span><span>windows_security</span></div><div><span>host_id</span><span><i data-k="host">DC01</i></span></div><div><span>event_code</span><span><i data-k="code">4769</i></span></div><div><span>action</span><span>kerberos_service_ticket</span></div><div><span>user</span><span><i data-k="user">helpdesk01</i></span></div><div><span>src_ip</span><span><i data-k="ip">10.10.30.50</i></span></div><div><span>mitre_hint</span><span><i data-k="enc">T1558.003</i></span></div></div></div>
+    <div><div class="rows"><div><span>host_id</span><span><i data-k="host">DC01</i></span></div><div class="new"><span>asset_id</span><span>AST-DC01</span></div><div class="new"><span>criticality</span><span>Tier 1, protected</span></div><div><span>event_code</span><span><i data-k="code">4769</i></span></div><div><span>user</span><span><i data-k="user">helpdesk01</i></span></div><div><span>src_ip</span><span><i data-k="ip">10.10.30.50</i></span></div><div><span>mitre_hint</span><span><i data-k="enc">T1558.003</i></span></div></div></div>
+    <div><div class="alert"><strong>Kerberoasting on <i data-k="host">DC01</i></strong><p><i data-k="user">helpdesk01</i> asked for an RC4 service ticket from <i data-k="ip">10.10.30.50</i>.</p><p>Evidence: event <i data-k="code">4769</i>, technique <i data-k="enc">T1558.003</i></p><p class="mono" style="font-size:15px;margin-top:20px">WIN-KERB-001</p></div></div>
+    <div><div class="gate"><h3><i data-k="user">helpdesk01</i> looks compromised.</h3><div class="bar"><button class="btn fill" id="ok" type="button">Disable the account</button><button class="btn" id="bad" type="button">Block DC01 instead</button></div><div id="clock">0.0 s</div><p id="gmsg" role="status">Nothing has been sent to a device yet.</p></div></div>
+  </div>
+  <div id="prog"><b></b></div>
+</div></div></section>
+<div class="facts" style="padding-inline:var(--g)"><div class="in">
+  <div><b>14 of 16</b>lab acceptance checks passed on 24 December. One was skipped. One failed, and passed the next day after I fixed it.</div>
+  <div><b>2.8 s</b>to block an address on the firewall and verify it on the device.</div>
+  <div><b>23 s</b>for a log line sent during a 4-minute cable outage to arrive after reconnecting.</div>
+  <div><b>0.3% CPU</b>used by the log agent on the domain controller during an attack.</div>
+</div></div>
+
+<style>
+#bastion{background:var(--white)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+#dots{display:block;width:100%;height:clamp(300px,42vw,500px);margin:44px 0 0}
+.race{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:5px solid var(--ink);margin-top:18px}
+.race div{padding-top:14px}
+.race b{display:block;font-size:clamp(25px,4.3vw,58px);line-height:1;font-weight:800;font-stretch:110%;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.race div:first-child b{color:var(--ok)}
+.grid{width:100%;border-collapse:collapse;margin-top:52px;font-size:16px}
+.grid th{text-align:start;font-weight:700;padding:10px 6px;border-bottom:2px solid var(--ink)}
+.grid td{padding:8px 6px;border-bottom:1px solid #333}
+.grid td+td,.grid th+th{width:19%}
+.y{display:inline-block;background:#4a4644;color:#fff;padding:1px 9px;font-weight:600}
+td:nth-child(2) .y{background:var(--ok);color:#04150c}
+.r{font-size:15px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.grid{font-size:14px}.grid td+td,.grid th+th{width:21%}.y{padding:1px 5px}.r{font-size:13px}}
+</style>
+<section id="bastion"><div class="in">
+  <div class="two"><h2>Bastion finds more by asking less.</h2><p>My own security scanner for Windows. It runs 115 web checks, tests whether a PC records attack techniques, and writes reports in English and Arabic. I ran it, OWASP ZAP and Nuclei against the same deliberately broken shop. One dot is one request.</p></div>
+  <canvas id="dots" role="img" aria-label="Dots to scale: Bastion 159 requests, ZAP 951, Nuclei about 20,918"></canvas>
+  <div class="race"><div><b id="n0">159</b>Bastion requests<br>9 of 13 issues found</div><div><b id="n1">951</b>ZAP requests<br>2 of 13 issues found</div><div><b id="n2">20,918</b>Nuclei requests<br>5 of 13 issues found</div></div>
+  <table class="grid"><thead><tr><th>Issue in OWASP Juice Shop</th><th>Bastion</th><th>ZAP</th><th>Nuclei</th></tr></thead><tbody id="tb"></tbody></table>
+  <p style="margin-top:22px">Local run without logins, 21 November 2026. The 13 issues are the list from my own benchmark. ZAP used its classic spider, which can’t see most of a JavaScript app, so its AJAX spider would reach more. The SQL injection is a suspected finding, not an exploited one.</p>
+</div></section>
+
+<style>
+#jean{background:var(--hot)}
+.mail{background:#080808;margin:48px 0 0;padding:clamp(20px,4vw,56px)}
+.mail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 22px;margin:0;font-size:17px;align-items:baseline}
+.mail dt{font-weight:700}.mail dd{margin:0}
+#from{font:500 clamp(18px,4.5vw,62px)/1.15 Mono,monospace;letter-spacing:-.05em;white-space:nowrap}
+#from s{text-decoration:none;background:var(--hot);color:#fff}
+.mail label{display:block;font-weight:700;margin:30px 0 4px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:46px;background:linear-gradient(var(--ink),var(--ink)) center/100% 4px no-repeat;margin:0;cursor:ew-resize}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:42px;background:var(--hot);border:0;border-radius:3px}
+input[type=range]::-moz-range-thumb{width:30px;height:42px;background:var(--hot);border:0;border-radius:3px}
+.find{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:44px}
+.find h3{margin-bottom:6px}
+@media(max-width:800px){.find{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="jean"><div class="in">
+  <div class="two"><h2>Who really asked for the salaries?</h2><p>M57-Jean is a public forensics training case. A salary file leaked from the CFO’s laptop, and she said she was hacked. With one classmate, I examined the disk image to find out.</p></div>
+  <div class="mail"><dl><dt>Subject</dt><dd>Please send me the information now</dd><dt>From</dt><dd id="from" aria-live="polite">alison@m57.biz</dd></dl>
+  <label for="peel">Drag to look behind the sender’s name</label><input id="peel" type="range" min="0" max="100" value="0"></div>
+  <div class="find"><div><h3>She was deceived</h3><p>Jean sent the file herself, to an outside Gmail address wearing her president’s name.</p></div><div><h3>She was not hacked, as far as the disk shows</h3><p>We checked startup entries, services, web history and USB use, and scanned 11,751 executables. We found no other way out.</p></div><div><h3>The evidence holds</h3><p>The attached file matches the one on her desktop by MD5, and the disk image matches its recorded hash.</p></div></div>
+</div></section>
+
+<style>
+#projects{background:var(--blue);padding-bottom:0}
+#projects>.in>p{margin-top:20px;font-size:19px}
+.pj{padding:clamp(56px,7vw,100px) var(--g);margin-inline:calc(var(--g)*-1)}
+.pj:nth-of-type(odd){background:var(--white)}
+.pj.red{background:var(--hot)}
+.pj>div{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px clamp(32px,6vw,90px);align-items:center}
+.pj:nth-of-type(even) .tx{order:2}
+.pj h3{font-size:clamp(28px,3.7vw,50px);line-height:1.03;font-weight:800;font-stretch:114%;letter-spacing:-.02em;margin-bottom:18px;text-wrap:balance}
+.pj .tl{margin-top:16px;font-weight:600;font-size:16px}
+.vz{min-height:330px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick .btn{padding:9px 14px;min-height:44px;font-size:15px}
+.pick .btn[aria-pressed=true]{background:var(--ink);color:#080808;border-color:var(--ink)}
+.out{min-height:3.2em;font-weight:600;margin:0}
+.vz .mono{font-size:14px}
+#cells{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;min-height:150px;align-content:start}
+#cells b{aspect-ratio:1;background:#2a2827}#cells b.f{background:#a7a09c}#cells.hit b.f{background:var(--hot)}
+#chain{list-style:none;margin:0;padding:0}
+#chain li{display:grid;grid-template-columns:20px minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid #353535}
+#chain li::before{content:"";width:18px;height:18px;border-radius:50%;background:#3a3735;transition:background .3s,transform .3s}
+#chain li.a::before{background:var(--hot);transform:scale(1.35)}#chain li.c::before{background:var(--ok);transform:none}
+#chain span{opacity:0;color:var(--ok);font-weight:600;transition:opacity .3s}#chain li.c span{opacity:1}
+#pk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font:500 clamp(9.5px,1vw,13px)/1 Mono,monospace}
+#pk b{font-weight:500;background:#242221;color:#a7a09c;padding:9px 2px;text-align:center;white-space:nowrap;overflow:hidden}
+#pk b.k{background:var(--hot);color:#fff}
+.bar3{display:grid;gap:14px}.bar3>div{display:grid;grid-template-columns:88px minmax(0,1fr) 76px;gap:12px;align-items:center;font-weight:600}
+.bar3 i{display:block;height:34px;background:var(--ink);transform-origin:0 0;transition:transform .8s cubic-bezier(.5,0,.1,1)}
+.bar3 u{display:block;background:#333;overflow:hidden}
+.bar3 b{font-size:22px;font-variant-numeric:tabular-nums}
+#plain{width:100%;font:600 clamp(20px,2.4vw,30px)/1.3 Archivo,sans-serif;background:#080808;color:#fff;border:0;border-radius:3px;padding:16px 18px}
+#hex{font:500 clamp(17px,2vw,27px)/1.5 Mono,monospace;overflow-wrap:anywhere;min-height:6em;margin:0}
+.pj label{font-weight:700}
+#tt{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:5px;font-size:14px}
+#tt b{font-weight:600;align-self:center;padding-inline-end:6px}
+#tt i{font-style:normal;font-weight:700;height:42px;display:grid;place-items:center;background:#242221;color:transparent;transition:background .15s}
+#tt i.s0{background:var(--ink);color:#080808}#tt i.s1{background:var(--ok);color:#04150c}#tt i.s2{background:#8a8481;color:#080808}#tt i.no{background:var(--hot);color:#fff}
+@media(max-width:860px){.pj>div{grid-template-columns:minmax(0,1fr)}.pj:nth-of-type(even) .tx{order:0}.vz{min-height:0}#pk{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11.5px}}
+</style>
+<section id="projects"><div class="in"><h2>Six more projects. Try each one.</h2><p>Every panel below is a small working demo of something I built.</p></div>
+<div style="height:clamp(40px,6vw,80px)"></div>
+<article class="pj"><div><div class="tx"><h3>Real-time log analysis with Wazuh</h3><p>I built a network with a firewall, a web server and a SIEM, then attacked it. My 13 custom rules and firewall decoder caught all five attacks. The dashboard recorded 4,372 alerts, 488 of them high severity.</p><p class="tl">Wazuh, Docker, nftables, MITRE ATT&amp;CK. <a href="https://github.com/33hamza33/Project3-Real-Time-Log-Analysis-SIEM">View code</a></p></div>
+<div class="vz"><div class="pick" id="wz" role="group" aria-label="Choose an attack"></div><div id="cells" aria-hidden="true"></div><p class="out" id="wzo" role="status"></p></div></div></article>
+<article class="pj"><div><div class="tx"><h3>Catching the Zeus banking trojan</h3><p>I wrote a safe emulator that behaves like Zeus and released it in an isolated lab. Then I caught each step with 9 Suricata rules, 9 YARA rules and 6 Splunk correlation rules. No real malware was used.</p><p class="tl">Suricata, Splunk, YARA, Python, Docker. <a href="https://github.com/33hamza33/Project1-Zeus-Banking-Trojan-Detection">View code</a></p></div>
+<div class="vz"><ol id="chain"></ol><div><button class="btn" id="zr" type="button">Release the emulator</button></div></div></div></article>
+<article class="pj"><div><div class="tx"><h3>Threat intelligence that reaches the SIEM</h3><p>I set up a MISP platform, automated alerts for critical indicators and exported them for the SIEM. Once the attacker’s address was on the SIEM list, 45 connections were flagged as known bad. I also wrote response playbooks for malware and phishing.</p><p class="tl">MISP, PyMISP, Wazuh, MITRE ATT&amp;CK. <a href="https://github.com/33hamza33/Project2-Threat-Intelligence-MISP-ATTACK">View code</a></p></div>
+<div class="vz"><div id="pk" aria-hidden="true"></div><p class="out" id="pko" role="status">45 connections from one address. Nothing marks it as bad yet.</p><div><button class="btn" id="pkb" type="button">Add the address to the list</button></div></div></div></article>
+<article class="pj red"><div><div class="tx"><h3>Cipher Vault</h3><p>I wrote four ciphers from scratch, XTEA, RC5, ElGamal and NTRU, without any cryptography library. Around them I built a certificate authority simulation, an API and a web interface. Type something and XTEA encrypts it live.</p><p class="tl">Python, Flask, React</p></div>
+<div class="vz"><label for="plain">Your message</label><input id="plain" type="text" maxlength="48" value="Meet me at the SOC" autocomplete="off"><p id="hex" aria-label="Encrypted text"></p><p>A browser version of XTEA with a sample key. Please don’t protect real secrets with it.</p></div></div></article>
+<article class="pj"><div><div class="tx"><h3>Finding attacks with deep learning</h3><p>A CNN and LSTM model learns what normal network traffic looks like and flags what it can’t recognise. The first version missed three attacks out of four. Changing the threshold and the model fixed most of that.</p><p class="tl">Python, TensorFlow, UNSW-NB15. <a href="https://github.com/33hamza33/intrusion_detection">View code</a></p></div>
+<div class="vz"><div class="pick" id="ml" role="group" aria-label="Choose a version"></div><div class="bar3" id="mlb"></div><p>I picked the thresholds on the test data, so the last two results are optimistic.</p></div></div></article>
+<article class="pj"><div><div class="tx"><h3>A timetable that solves itself</h3><p>Rooms, courses, instructors and sections all have to fit without a clash. My generator treats that as a constraint problem and builds the department’s schedule. This small demo places 15 classes and backs up whenever it gets stuck.</p><p class="tl">Python, Streamlit, constraint satisfaction</p></div>
+<div class="vz"><div id="tt" aria-hidden="true"></div><p class="out" id="tto" role="status" style="min-height:1.6em"></p><div><button class="btn" id="ttb" type="button">Solve a new one</button></div></div></div></article>
+</section>
+
+<style>
+#more{background:var(--white);overflow:hidden}
+#list{margin-top:40px;border-top:2px solid var(--ink)}
+#list div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,.9fr);gap:6px 32px;padding:18px 0;border-bottom:1px solid #383838;position:relative;isolation:isolate}
+#list div::before{content:"";position:absolute;z-index:-1;inset:0 calc(var(--g)*-1);background:var(--hot);transform:scaleX(0);transform-origin:0 0;transition:transform .35s cubic-bezier(.6,0,.1,1)}
+@media(hover:hover){#list div:hover::before{transform:none}#list div:hover{color:#fff}}
+#list span:last-child{font-size:15px}
+#train{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;margin-top:80px}
+#train ul{list-style:none;margin:14px 0 0;padding:0}
+#train li{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid #383838}
+#train li span{white-space:nowrap}
+@media(max-width:800px){#list div,#train{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="more"><div class="in">
+  <h2>Labs, designs and research</h2>
+  <div id="list"></div>
+</div></section>
+
+<style>
+#training{background:var(--blue)}
+#tr{margin-top:48px}
+#tr article{padding:26px 0 30px;border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr);gap:8px 48px}
+#tr h3{font-size:clamp(23px,2.5vw,33px);line-height:1.1;font-weight:800;font-stretch:108%;letter-spacing:-.015em}
+#tr small{font-size:16px;display:block;margin-top:8px;color:#bdb6b2}
+#tr em{font-style:normal;font-weight:600;font-size:15px;background:var(--ok);color:#04150c;padding:3px 9px;display:inline-block;margin-top:12px}
+#tr u{grid-column:1/-1;display:block;height:14px;background:#242221;position:relative;margin-top:14px;text-decoration:none}
+#tr u b{position:absolute;inset-block:0;background:var(--hot);transform:scaleX(0);transform-origin:0 0;transition:transform 1s cubic-bezier(.5,0,.1,1)}
+#tr .go u b{transform:none}
+#axis{display:flex;justify-content:space-between;font-weight:600;font-size:15px;border-top:2px solid var(--ink);padding-top:10px}
+.know{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 64px;margin-top:72px}
+.know h3{margin-bottom:10px}
+@media(max-width:800px){#tr article,.know{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="training"><div class="in">
+  <h2>Eighteen months of training</h2>
+  <div id="tr"></div><div id="axis"><span>July 2025</span><span>December 2026</span></div>
+  <div class="know"><div><h3>What I work with</h3><p>Splunk, QRadar and Wazuh for monitoring. Wireshark, Suricata, FortiGate and Cisco on the network side. Volatility 3, Autopsy, FTK Imager and YARA for forensics. Python, SQL and Docker to build things.</p></div>
+  <div><h3>What I study</h3><p>B.Sc. Computer Science and Information Technology (Cybersecurity) at E&#8209;JUST, expected 2027. Courses include software security, firewall configuration, and risk management with contingency planning.</p></div></div>
+</div></section>
+
+<style>
+#contact{background:var(--blue);color:#fff;padding-bottom:60px}
+#contact h2{max-width:13ch}
+#visit{margin:40px 0 0;background:#1b1b1b;padding:clamp(16px,2.6vw,32px);font:500 clamp(13px,1.35vw,17px)/1.8 Mono,monospace;min-height:220px}
+#visit div{overflow-wrap:anywhere;white-space:pre-wrap;padding-inline:8px}
+#visit .hot{background:var(--hot);color:var(--ink)}
+.reach{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:30px 56px;margin-top:72px;align-items:end}
+#mail{font-size:clamp(20px,3vw,38px);font-weight:800;font-stretch:104%;letter-spacing:-.025em;line-height:1.1;overflow-wrap:anywhere;display:block;margin:10px 0 18px}
+.links{display:flex;gap:12px;flex-wrap:wrap}.links a{text-decoration:none;font-weight:600}
+@media(max-width:800px){.reach{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="contact"><div class="in">
+  <h2>I kept a log of your visit.</h2>
+  <p style="margin-top:20px;font-size:19px">Of course I did. It stays in this tab and is sent to no one.</p>
+  <div id="visit" aria-label="Log of your visit"></div>
+  <div class="reach"><div><h3>I’m looking for a SOC or blue team internship.</h3><a id="mail" href="mailto:Hamzamousa2027@gmail.com">Hamzamousa2027@gmail.com</a><button class="btn" id="cp" type="button">Copy email address</button></div>
+  <div class="links"><a class="btn" href="https://www.linkedin.com/in/hamza-tawfik-mousa">LinkedIn</a><a class="btn" href="https://github.com/33hamza33">GitHub</a><a class="btn" href="../Hamza_Ahmed_Tawfik_CV.pdf" download>Download CV</a></div></div>
+</div></section>
+</main>
+
+<script id="fs" type="x-shader">
+precision highp float;
+uniform vec2 R,M,C;uniform vec3 K;uniform float T,I,S,A;
+uniform sampler2D atlas,text,mask;
+float h1(float n){return fract(sin(n*127.1+3.7)*43758.5453);}
+float mk(vec2 p){vec2 u=p/R;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return 0.;return texture2D(mask,u).r;}
+float glyph(vec2 p,float row,float off){
+  float x=p.x/C.x+off;float col=floor(x);
+  float ch=floor(texture2D(text,vec2((mod(col,256.)+.5)/256.,(mod(row,64.)+.5)/64.)).r*255.+.5);
+  vec2 f=vec2(fract(x),fract(p.y/C.y));
+  vec2 g=vec2(mod(ch,16.),floor(ch/16.));
+  return texture2D(atlas,(g+f)/vec2(16.,6.)).r;
+}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
+  vec2 d=p-M;float rad=min(R.x,R.y)*.34;
+  float l=smoothstep(rad,0.,length(d))*A;p-=d*l*.42;
+  vec2 kd=p-K.xy;float kr=length(kd)+.001;
+  float w=exp(-pow((kr-K.z*R.x*.8)/(R.x*.045),2.))*exp(-K.z*1.7);
+  p-=kd/kr*w*R.x*.05;
+  float row=floor(p.y/C.y);
+  float tear=pow(1.-I,1.6)+pow(S,1.4);
+  vec2 q=p;q.x+=(h1(row)-.5)*2.6*tear*R.x;
+  float m=smoothstep(.35,.65,mk(q));
+  vec2 dir=vec2(M.x/R.x-.5,M.y/R.y-.5)*-1.;dir=mix(vec2(.35,-.5),dir*1.5,A);
+  float e=0.;for(int i=1;i<=18;i++){e=max(e,mk(q+dir*float(i)*R.x*.0022));}
+  e=smoothstep(.35,.65,e);
+  float sp=(h1(row+9.)-.5);sp+=sign(sp)*.25;
+  float bg=glyph(p,row,T*sp*7.+h1(row)*200.);
+  float fg=glyph(p,row+31.,-T*sp*4.+h1(row+4.)*200.);
+  vec3 base=vec3(.031),deep=vec3(.62,.02,.03),ink=vec3(1.),hot=vec3(.83,.031,.047);
+  vec3 c=mix(base,mix(vec3(.36,.34,.33),vec3(.9,.16,.16),l),bg);
+  c=mix(c,mix(deep,vec3(.86,.12,.12),bg),e);
+  c=mix(c,mix(vec3(.97,.95,.94),base,fg*(R.x<R.y?.6:.8)),m);
+  float hr=floor(R.y/C.y*.78);
+  if(row==hr){c=mix(hot,ink,glyph(p,63.,T*1.6));}
+  gl_FragColor=vec4(c,1.);
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const mq=matchMedia('(prefers-reduced-motion: reduce)');let still=mq.matches;
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* visit log */
+const t0=Date.now(),seen={};
+function log(msg,hot){
+  if(seen[msg])return;seen[msg]=1;
+  const s=((Date.now()-t0)/1000).toFixed(1).padStart(6),d=document.createElement('div');
+  d.textContent=s+'s  '+msg;if(hot)d.className='hot';$('visit').append(d);
+}
+log('session opened, window '+innerWidth+' x '+innerHeight);
+
+/* hero wall */
+const LINES=[
+ 'Dec 25 18:12:24 opnsense filterlog block in vtnet0 tcp 10.10.30.50:51144 > 10.10.20.10:445 ',
+ 'DC01 Security 4624 logon type=3 user=appuser src=10.10.20.30 status=0x0 ',
+ 'lnx-app01 sshd[2211]: Accepted publickey for labadmin from 10.10.99.10 port 50122 ',
+ 'suricata: ET SCAN suspicious inbound to MSSQL port 1433 priority=2 ',
+ 'DC01 Security 4625 failed logon user=helpdesk01 src=10.10.30.50 sub=0xC000006A ',
+ 'lnx-app01 auditd: type=EXECVE key="exec" a0="ls" a1="-la" uid=1001 ',
+ 'unbound: query lnx-app01.horusmart.lab. A IN from 10.10.20.10 ',
+ 'DC01 Sysmon 1 process_start image=C:\\Windows\\System32\\svchost.exe ',
+ 'proxy modsec: GET /products?q=lamp 200 rule=- anomaly=0 ',
+ 'DC01 Security 4769 ticket svc=svc_sql enc=0x17 user=helpdesk01 src=10.10.30.50 '];
+let glOK=false,dirty=true;
+const cv=$('gl'),wall=$('wall');
+let mx=.5,my=.5,tx=.5,ty=.5,act=0,tact=0,shock=[0,0,9],start=0,clockT=0,last=0,scr=0,gl,U={},maskTex,cw=9,chh=17,dpr=1;
+function tex(unit,src,filter,w,h){
+  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+  if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,w,h,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,src);
+  else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  for(const k of ['MIN','MAG'])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k+'_FILTER'],filter);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return t;
+}
+function drawMask(){
+  const c=document.createElement('canvas');c.width=1024;c.height=Math.max(256,Math.round(1024*cv.height/cv.width));
+  const x=c.getContext('2d'),tall=cv.height>cv.width*.85;
+  x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
+  const f=(tall?'900 extra-condensed ':'900 expanded ')+'200px Archivo, Arial Black, sans-serif';x.font=f;
+  const m=x.measureText('HAMZA'),gw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,gh=m.actualBoundingBoxAscent;
+  const sx=c.width*(tall?.88:.86)/gw,sy=Math.min(sx*(tall?1.55:1.35),c.height*.62/gh);
+  x.setTransform(sx,0,0,sy,c.width/2,c.height*(tall?.47:.5)+gh*sy/2);x.fillText('HAMZA',0,0);
+  if(maskTex)gl.deleteTexture(maskTex);
+  maskTex=tex(2,c,gl.LINEAR);
+}
+function size(){
+  dpr=Math.min(devicePixelRatio||1,1.75);const w=wall.clientWidth,h=wall.clientHeight;if(!w||!h)return;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  gl.viewport(0,0,cv.width,cv.height);drawMask();dirty=true;
+}
+function initGL(){
+  gl=cv.getContext('webgl',{antialias:false,alpha:false});if(!gl)return;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim()));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error('link');gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);
+  for(const n of ['R','M','C','K','T','I','S','A','atlas','text','mask'])U[n]=gl.getUniformLocation(pr,n);
+  const at=document.createElement('canvas');at.width=16*32;at.height=6*60;const x=at.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,at.width,at.height);x.fillStyle='#fff';x.font='500 48px Mono, monospace';x.textAlign='center';x.textBaseline='middle';
+  for(let i=0;i<96;i++)x.fillText(String.fromCharCode(32+i),(i%16)*32+16,(i>>4)*60+31,31);
+  tex(0,at,gl.LINEAR);
+  const tb=new Uint8Array(256*64);
+  for(let r=0;r<64;r++){let s='';for(let k=0;s.length<256;k++)s+=LINES[r===63?9:(r*7+k*3)%10];for(let c=0;c<256;c++)tb[r*256+c]=clamp(s.charCodeAt(c)-32,0,95)}
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);tex(1,tb,gl.NEAREST,256,64);
+  gl.uniform1i(U.atlas,0);gl.uniform1i(U.text,1);gl.uniform1i(U.mask,2);
+  size();new ResizeObserver(size).observe(wall);
+  glOK=true;root.classList.add('gl');start=performance.now();
+}
+wall.addEventListener('pointermove',e=>{const b=wall.getBoundingClientRect();tx=(e.clientX-b.left)/b.width;ty=(e.clientY-b.top)/b.height;tact=1});
+wall.addEventListener('pointerleave',()=>tact=0);
+wall.addEventListener('pointerdown',e=>{const b=wall.getBoundingClientRect();shock=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,0];log('poked the wall of logs')});
+function drawWall(now){
+  if(!glOK)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  scr=clamp(scrollY/(innerHeight*.85),0,1);
+  if(scr>=1||(still&&!dirty))return;
+  if(!still)clockT+=dt;shock[2]+=dt;
+  const k=1-Math.exp(-dt*7);mx=lerp(mx,tx,k);my=lerp(my,ty,k);act=lerp(act,still?0:tact,k);
+  const a=still?1:clamp((now-start)/2200,0,1),W=cv.width,H=cv.height;
+  gl.uniform2f(U.R,W,H);gl.uniform2f(U.M,mx*W,my*H);gl.uniform2f(U.C,(innerWidth<640?7.5:9)*dpr,(innerWidth<640?14:17)*dpr);
+  gl.uniform3f(U.K,shock[0]*W,shock[1]*H,Math.min(shock[2],9));
+  gl.uniform1f(U.T,clockT);gl.uniform1f(U.I,1-Math.pow(1-a,3));gl.uniform1f(U.S,still?0:scr);gl.uniform1f(U.A,act);
+  gl.drawArrays(gl.TRIANGLES,0,3);dirty=false;
+}
+
+/* hunt */
+const OK=[
+ ['DC01   Security 4624  logon  user=appuser  src=10.10.20.30','That one is fine. The app server logs on like this all day.'],
+ ['LNX01  sshd  accepted publickey  user=labadmin  src=10.10.99.10','That one is fine. An admin used a key from the management network.'],
+ ['DC01   Security 4769  ticket svc=svc_web  enc=0x12  user=appuser','Close. It is a service ticket, but 0x12 is AES, the normal encryption.'],
+ ['OPN    filterlog  pass  10.10.20.30 > 10.10.10.20:443','That one is fine. It is ordinary HTTPS to the web proxy.'],
+ ['PROXY  GET /products?q=lamp  200  anomaly=0','That one is fine. Someone wants a lamp.'],
+ ['LNX01  cron  (root) CMD run-parts /etc/cron.hourly','That one is fine. It is the hourly system job.'],
+ ['DC01   Security 4625  failed logon  user=appuser  src=10.10.20.30','Good instinct, but one failure is usually a typo. Many users from one address would be spraying.'],
+ ['DC01   Sysmon 22  dns query  time.windows.com','That one is fine. Windows is checking the time.'],
+ ['OPN    unbound  query lnx-app01.horusmart.lab A','That one is fine. It is an internal name lookup.'],
+ ['LNX01  sudo  labadmin  COMMAND=/usr/bin/apt update','That one is fine. An admin is updating packages.']];
+const BAD='DC01   Security 4769  ticket svc=svc_sql  enc=0x17  user=helpdesk01';
+const feed=$('feed');let rows=[],n=0,hold=false,won=false,huntT=0,sec=65542;
+function place(){rows.forEach((b,i)=>b.style.top=(i*40)+'px')}
+function add(){
+  const bad=n%9===6,o=OK[(n*7)%10],b=document.createElement('button');b.type='button';b.tabIndex=-1;sec+=1+n%3;
+  const t=[sec/3600|0,(sec/60|0)%60,sec%60].map(v=>String(v).padStart(2,'0')).join(':');
+  b.textContent=(innerWidth<640?'':t+'  ')+(bad?BAD:o[0]).replace(innerWidth<900?/ Security/:/$^/,'').replace(/ {2,}/g,innerWidth<900?' ':'  ');b.dataset.bad=bad?1:'';b.style.top=(rows.length*40)+'px';
+  b.onclick=()=>{if(bad)win(b);else{b.classList.add('no');$('say2').textContent=o[1];log('checked a harmless line')}};
+  feed.append(b);rows.push(b);n++;
+}
+for(let i=0;i<12;i++)add();
+function step(){if(hold||won||still||document.hidden||!huntOn)return;add();const f=rows.shift();f.style.opacity=0;f.style.top='-40px';setTimeout(()=>f.remove(),450);place()}
+let huntOn=false;setInterval(step,1250);
+feed.onpointerenter=e=>{if(e.pointerType==='mouse')hold=true};feed.onpointerleave=()=>hold=false;
+function win(b,told){
+  if(won)return;won=true;
+  const s=$('hunt').getBoundingClientRect(),r=(b||feed).getBoundingClientRect();
+  $('flood').style.clipPath='circle(0 at 50% '+(r.top-s.top+20)+'px)';void $('flood').offsetWidth;
+  $('flood').style.clipPath='circle(150% at 50% '+(r.top-s.top+20)+'px)';
+  $('won').textContent=told?'It was the RC4 ticket: Kerberoasting.':'You caught it. That is Kerberoasting.';
+  log(told?'asked to see the attack':'caught the Kerberoasting line',1);
+  setTimeout(()=>{$('hunt').classList.add('won');$('story').focus({preventScroll:true});$('hunt').scrollIntoView({behavior:still?'auto':'smooth'})},still?0:620);
+}
+$('tell').onclick=()=>win(rows.find(r=>r.dataset.bad),1);
+$('again').onclick=()=>{won=false;$('hunt').classList.remove('won');$('flood').style.clipPath='circle(0 at 50% 50%)';$('say2').textContent='Hover to hold the feed still.'};
+
+/* pipeline */
+const st=[...$('stage').children],cp=[...$('copy').children];let cur=-1;
+function go(i){
+  if(i===cur)return;const old=cur<0?null:st[cur],from={};
+  if(old&&!still)old.querySelectorAll('[data-k]').forEach(e=>from[e.dataset.k]=e.getBoundingClientRect());
+  st.forEach((s,j)=>s.classList.toggle('on',j===i));cp.forEach((s,j)=>s.classList.toggle('on',j===i));cur=i;
+  if(old&&!still){
+    st[i].querySelectorAll('[data-k]').forEach((e,j)=>{const a=from[e.dataset.k];if(!a)return;const b=e.getBoundingClientRect();
+      e.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+clamp(a.height/b.height,.5,2)+')',transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:750,delay:j*45,fill:'backwards',easing:'cubic-bezier(.6,0,.1,1)'})});
+    const box=st[i].firstElementChild;if(box&&box.tagName==='DIV')box.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 -100vw 0 -100vw)'}],{duration:500,easing:'ease-out'});
+  }
+  if(i===4)log('reached the decision');
+}
+go(0);
+let run=0;
+$('ok').onclick=()=>{
+  if($('ok').dataset.done){delete $('ok').dataset.done;$('ok').textContent='Disable the account';$('clock').className='';$('clock').textContent='0.0 s';$('gmsg').textContent='Rolled back. The account works again. Every step stays in the audit log.';return}
+  $('clock').className='';const s=performance.now(),id=++run;log('approved: disable helpdesk01',1);$('gmsg').textContent='Sending to the domain controller, then checking the account.';
+  (function tick(){if(id!==run)return;const t=still?5.6:Math.min(5.6,(performance.now()-s)/1000);$('clock').textContent=t.toFixed(1)+' s';
+    if(t<5.6)requestAnimationFrame(tick);else{$('clock').className='v';$('gmsg').textContent='Verified: the account is disabled. This replay took as long as it did in our lab.';$('ok').textContent='Undo it';$('ok').dataset.done=1}})();
+};
+$('bad').onclick=()=>{run++;delete $('ok').dataset.done;$('ok').textContent='Disable the account';$('clock').className='x';$('clock').textContent='Refused';$('gmsg').textContent='10.10.20.10 is on the never-block list. Blocking the domain controller would lock out everyone. Nothing was sent.';log('tried to block the domain controller, refused',1)};
+
+/* request dots */
+const N=[159,951,20918],DUR=[56,131.3,204],dc=$('dots');let dT=0,dOn=false,dW=0,geo;
+function dotSize(){
+  const w=dc.clientWidth,h=dc.clientHeight,q=Math.min(devicePixelRatio||1,2);if(!w)return;dc.width=w*q;dc.height=h*q;dW=w;
+  const gap=w<640?10:24,cols=[.12,.2,.68].map(f=>(w-gap*2)*f);const s=Math.floor(Math.sqrt(cols[2]*h/20918)*20)/20;
+  let x=0;geo=cols.map((c,i)=>{const o={x,per:Math.max(1,Math.floor(c/s)),s};x+=c+gap;return o});geo.q=q;geo.h=h;paint(true);
+}
+const done=[0,0,0];
+function paint(full){
+  const x=dc.getContext('2d');x.setTransform(geo.q,0,0,geo.q,0,0);if(full){x.clearRect(0,0,dW,geo.h);done.fill(0)}
+  N.forEach((c,i)=>{const g=geo[i],to=Math.round(c*clamp(dT/DUR[i],0,1));x.fillStyle=i?'#8a8481':'#22b573';const r=g.s*.72;
+    for(let k=done[i];k<to;k++)x.fillRect(g.x+(k%g.per)*g.s,geo.h-((k/g.per|0)+1)*g.s,r,r);
+    done[i]=to;$('n'+i).textContent=to.toLocaleString('en-US')});
+}
+new ResizeObserver(dotSize).observe(dc);
+const X=[['SQL injection',1,0,0],['Error details disclosed',1,0,0],['Open directory listing',1,0,0],['No clickjacking protection',1,0,0],['Metrics page exposed',1,0,1],['API documentation public',1,0,1],['No cross-origin opener policy',1,0,1],['No permissions policy',1,0,1],['No content security policy',1,1,1],['Any origin allowed (CORS)',2,1,0],['Outdated JavaScript library',2,0,0],['Cross-site scripting',2,0,0],['No nosniff header',0,0,0]];
+$('tb').innerHTML=X.map(r=>'<tr><td>'+r[0]+'</td>'+r.slice(1).map(v=>'<td>'+['<span class="r">No</span>','<span class="y">Found</span>','<span class="r">Needs review</span>'][v]+'</td>').join('')+'</tr>').join('');
+
+/* sender */
+const A1='alison@m57.biz',B1='tuckgorge@gmail.com';
+$('peel').oninput=e=>{const v=e.target.value/100,L=Math.round(lerp(A1.length,B1.length,v)),cut=Math.round(v*L),f=$('from');
+  f.textContent='';const s=document.createElement('s');s.textContent=B1.slice(0,v===1?99:cut);f.append(s,v===1?'':A1.slice(cut));if(v===1)log('unmasked the forged sender',1)};
+
+/* list */
+const P=[['Network security labs','FortiGate policies, NAT, web filtering, SSL inspection, FortiAnalyzer logging and SD-WAN, then Cisco AAA, VLANs, ACLs, NetFlow, ASA and IPsec VPNs.','FortiGate, Cisco IOS'],
+['Memory forensics and web labs','Windows memory images, YARA rules and event logs, plus PortSwigger labs on SQL injection, XSS and CSRF.','Volatility 3, Burp Suite'],
+['Four-VM routed network','Two subnets, two switches and a router, with connectivity tested from Windows and Linux.','GNS3, VMware'],
+['Secure network architecture','A design for 50 users with separate user, server and DMZ zones.','Draw.io'],
+['Telecom data loss prevention','A classroom policy that classifies Egyptian personal data, masks it and scores the risk.','Policy design'],
+['Expected goals model','Estimates the chance that a football shot becomes a goal.','Python, XGBoost'],
+['SkySentinel','Team research on detecting the presence of drones.','Research'],
+['Hamza Hybrid','My own training app that joins gym and calisthenics in one plan.','TypeScript']];
+$('list').innerHTML=P.map(p=>'<div><h3>'+p[0]+'</h3><span>'+p[1]+'</span><span>'+p[2]+'</span></div>').join('');
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText('Hamzamousa2027@gmail.com');$('cp').textContent='Copied';log('copied my email address. Thank you',1)}catch{$('cp').textContent='Select the address above'}};
+
+/* project demos */
+const seen1=(el,fn)=>new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();fn()}},{threshold:.4}).observe(el);
+const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+const press=(box,i)=>[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+const W=[['SSH brute force',8,'8 failed logins in 60 seconds','100210, level 10, T1110.001'],['Port scan',15,'15 blocked connections in 30 seconds','100310, level 10, T1046'],['Web attack',6,'6 malicious requests in 60 seconds','100410, level 11, T1190'],['Flood',60,'60 new connections in 20 seconds','100320, level 12, T1498.001'],['Malware drop',1,'1 bad file in a watched folder','100420, level 12, T1105']];
+let wr=0;
+async function attack(i){const id=++wr,[n,c,why,rule]=W[i];press($('wz'),i);const g=$('cells');g.className='';g.innerHTML='<b></b>'.repeat(c);$('wzo').textContent=n+' is running. The rule needs '+why+'.';
+  for(const b of g.children){await wait(Math.min(260,1900/c));if(id!==wr)return;b.className='f'}
+  g.className='hit';$('wzo').textContent='Caught: '+why+'. Rule '+rule+'.'}
+$('wz').innerHTML=W.map(w=>'<button class="btn" type="button">'+w[0]+'</button>').join('');[...$('wz').children].forEach((b,i)=>b.onclick=()=>{attack(i);log('launched an attack on the Wazuh lab',1)});
+seen1($('wz'),()=>attack(0));
+const Z=[['Drops a file','YARA'],['Adds itself to startup','YARA'],['Downloads its settings','Suricata'],['Calls its control server','Suricata'],['Sends stolen data','Suricata'],['The full chain','Splunk']];
+$('chain').innerHTML=Z.map(z=>'<li><div>'+z[0]+'</div><span>Caught by '+z[1]+'</span></li>').join('');let zr=0;
+async function zeus(){const id=++zr,L=[...$('chain').children];L.forEach(l=>l.className='');for(const l of L){await wait(260);if(id!==zr)return;l.className='a';await wait(480);if(id!==zr)return;l.className='c'}}
+$('zr').onclick=()=>{zeus();log('released the Zeus emulator',1)};seen1($('chain'),zeus);
+$('pk').innerHTML='<b>10.10.10.66</b>'.repeat(45);let pr=0,fed=false;
+$('pkb').onclick=async()=>{const id=++pr;fed=!fed;const L=[...$('pk').children];$('pkb').textContent=fed?'Remove it again':'Add the address to the list';
+  if(!fed){L.forEach(b=>b.className='');$('pko').textContent='45 connections from one address. Nothing marks it as bad yet.';return}
+  log('fed threat intelligence to the SIEM',1);let k=0;for(const b of L){await wait(28);if(id!==pr)return;b.className='k';$('pko').textContent=++k+' connections flagged: known bad address. Rule 100450, level 12.'}};
+/* XTEA */
+const KEY=[0x48616d7a,0x6120426c,0x75652054,0x65616d21];
+function xtea(v0,v1){let s=0;for(let i=0;i<32;i++){v0=(v0+((((v1<<4)^(v1>>>5))+v1)^(s+KEY[s&3])))>>>0;s=(s+0x9e3779b9)>>>0;v1=(v1+((((v0<<4)^(v0>>>5))+v0)^(s+KEY[(s>>>11)&3])))>>>0}return[v0,v1]}
+function enc(t){const b=[...new TextEncoder().encode(t)],n=8-b.length%8;for(let i=0;i<n;i++)b.push(n);let o='',p=[0,0];const u=i=>((b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3])>>>0,x=n=>n.toString(16).padStart(8,'0');
+  for(let i=0;i<b.length;i+=8){p=xtea((u(i)^p[0])>>>0,(u(i+4)^p[1])>>>0);o+=x(p[0])+' '+x(p[1])+' '}return o.trim()}
+let hr=0;async function cipher(){const id=++hr,t=enc($('plain').value);for(let f=0;f<=9&&!still;f++){$('hex').textContent=[...t].map((c,i)=>c===' '||i/t.length<f/9?c:'0123456789abcdef'[Math.random()*16|0]).join('');await wait(38);if(id!==hr)return}$('hex').textContent=t}
+$('plain').oninput=()=>{cipher();log('encrypted a message, content not kept')};cipher();seen1($('plain'),cipher);
+/* model */
+const ML=[['First version',91.6,25.6,40.0],['New threshold',80.5,94.2,86.8],['New model',84.8,94.8,89.5]];
+$('mlb').innerHTML=['Precision','Recall','F1'].map(n=>'<div><span>'+n+'</span><u><i style="transform:scaleX(0)"></i></u><b></b></div>').join('');
+function model(i){press($('ml'),i);[...$('mlb').children].forEach((d,j)=>{d.querySelector('i').style.transform='scaleX('+ML[i][j+1]/100+')';d.querySelector('b').textContent=ML[i][j+1].toFixed(1)+'%'})}
+$('ml').innerHTML=ML.map(m=>'<button class="btn" type="button">'+m[0]+'</button>').join('');[...$('ml').children].forEach((b,i)=>b.onclick=()=>model(i));model(0);
+seen1($('mlb'),async()=>{await wait(1100);if($('ml').children[0].getAttribute('aria-pressed')==='true')model(2)});
+/* timetable: 3 rooms x 5 slots, 3 sections, 5 instructors */
+let tr0=0;const cell=(r,s)=>$('tt').children[r*6+s+7];
+$('tt').innerHTML='<b></b>'+[1,2,3,4,5].map(i=>'<b>Slot '+i+'</b>').join('')+['Room A','Room B','Room C'].map(n=>'<b>'+n+'</b>'+'<i></i>'.repeat(5)).join('');
+async function solve(){const id=++tr0,cls=[];for(let s=0;s<3;s++)for(let t=0;t<5;t++)cls.push([s,t]);cls.sort(()=>Math.random()-.5);
+  const g=Array.from({length:3},()=>Array(5).fill(null));let tries=0,back=0;for(let r=0;r<3;r++)for(let s=0;s<5;s++){cell(r,s).className='';cell(r,s).textContent=''}
+  const order=()=>[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].sort(()=>Math.random()-.5);
+  async function put(k){if(k===15)return true;const[c,t]=cls[k];for(const q of order()){const r=q/5|0,s=q%5;if(g[r][s])continue;tries++;
+      const bad=[0,1,2].some(x=>g[x][s]&&(g[x][s][0]===c||g[x][s][1]===t)),e=cell(r,s);
+      if(tries<400){e.textContent='ABC'[c]+(t+1);e.className=bad?'no':'s'+c;$('tto').textContent=k+(bad?0:1)+' of 15 placed, '+back+' steps back';await wait(bad?22:60)}if(id!==tr0)return null;
+      if(bad){e.className='';e.textContent='';continue}
+      g[r][s]=[c,t];const z=await put(k+1);if(z===null)return null;if(z)return true;g[r][s]=null;e.className='';e.textContent='';back++}
+    return false}
+  if(await put(0)){for(let r=0;r<3;r++)for(let s=0;s<5;s++){const[c,t]=g[r][s];cell(r,s).className='s'+c;cell(r,s).textContent='ABC'[c]+(t+1)}$('tto').textContent='Solved: 15 classes, no clashes, '+back+' steps back.'}}
+$('ttb').onclick=solve;seen1($('tt'),solve);
+/* training */
+const T=[['SOC / Blue Team Diploma','Telecom Egypt (WE)','July to November 2026','Alert triage, log analysis, SIEM work in Splunk and QRadar, incident response, threat intelligence and MITRE ATT&amp;CK. Network traffic analysis with Wireshark and Nmap.',12,5,'Certificate received'],
+['Machine Learning Engineering','Digital Egypt Pioneers Initiative (DEPI)','November 2025 to July 2026','Data preparation, feature engineering, and building, testing and improving models in Python.',4,9,'Completed'],
+['IT training','MIDOR','10 to 24 July 2026','A two-week introduction to IT infrastructure, networking and security.',12.3,.5,''],
+['CCNA: Switching, Routing, and Wireless Essentials','Cisco Networking Academy, Telecom Egypt','July to September 2025','Routing, switching, VLANs and access lists on Cisco equipment and in Packet Tracer.',0,2.7,'Certificate received'],
+['Educational technology','Innovera','July to September 2025','Interactive screens and the software teachers use with them.',0,3,'']];
+$('tr').innerHTML=T.map(t=>'<article><div><h3>'+t[0]+'</h3><small>'+t[1]+'</small></div><div><p>'+t[3]+'</p><small>'+t[2]+'</small>'+(t[6]?'<em>'+t[6]+'</em>':'')+'</div><u><b style="left:'+t[4]/18*100+'%;width:'+t[5]/18*100+'%"></b></u></article>').join('');
+[...$('tr').children].forEach(a=>seen1(a,()=>a.classList.add('go')));
+
+/* section log, visibility */
+const names={hunt:'reached the hunt',triad:'followed a line into TRIAD',bastion:'compared the scanners',jean:'opened the forged email',projects:'opened the projects',more:'read the other labs',training:'checked the training',contact:'got to the end'};
+const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(id==='hunt')huntOn=e.isIntersecting;if(e.isIntersecting)log(names[id])}),{rootMargin:'-40% 0px -40% 0px'});
+Object.keys(names).forEach(i=>io.observe($(i)));
+const dio=new IntersectionObserver(([e])=>{if(e.isIntersecting)dOn=true},{threshold:.35});dio.observe(dc);
+
+function setStill(v){still=v;$('mot').textContent=v?'Play motion':'Pause motion';dirty=true}
+$('mot').onclick=()=>setStill(!still);setStill(still);
+let prev=0;
+function frame(now){
+  requestAnimationFrame(frame);const dt=Math.min(.1,(now-prev)/1000);prev=now;
+  drawWall(now);
+  const r=$('track').getBoundingClientRect(),span=r.height-innerHeight,p=clamp(-r.top/span,0,1);
+  if(r.top<innerHeight&&r.bottom>0){go(Math.min(4,Math.floor(p*5)));$('prog').firstElementChild.style.transform='scaleX('+p+')'}
+  if(dOn&&geo&&dT<204){dT=still?204:dT+dt*36;paint()}
+}
+Promise.race([Promise.all([document.fonts.load('900 100px Archivo'),document.fonts.load('500 40px Mono')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{try{initGL()}catch(e){console.warn(e);glOK=false;root.classList.remove('gl')}requestAnimationFrame(frame)});
+}
+</script>
+</body>
+</html>
